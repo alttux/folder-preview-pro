@@ -19,6 +19,7 @@ let package = Package(
             exclude: [
                 ".github",
                 ".gitignore",
+                "FolderPreview.app",
                 "FolderPreview.xcodeproj",
                 "FolderPreviewExtension",
                 "FolderPreviewApp/Info.plist",
