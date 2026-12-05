@@ -24,6 +24,7 @@ let package = Package(
                 "FolderPreviewExtension",
                 "FolderPreviewApp/Info.plist",
                 "FolderPreviewApp/FolderPreview.entitlements",
+                "LICENSE",
                 "MECHANICS.md",
                 "mechanics.json",
                 "README.md",

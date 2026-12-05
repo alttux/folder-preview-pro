@@ -32,3 +32,6 @@ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuild \
 
 ## CI/CD
 При каждом `push` в ветку `main` workflow [`.github/workflows/release.yml`](.github/workflows/release.yml) собирает универсальный Release-билд (`arm64` + `x86_64`), упаковывает `.dmg` и `.zip` и автоматически публикует релиз в GitHub Releases.
+
+## Лицензия
+Проект распространяется под лицензией [MIT](LICENSE).
