@@ -17,18 +17,61 @@ struct FolderItem: Identifiable, Hashable {
     let kind: String
     let typeIdentifier: String?
     let dimensions: String?
+    let formattedSize: String
+    let formattedModifiedDate: String
     var children: [FolderItem]?
     var depth: Int
 
-    var isExpandableFolder: Bool {
-        isDirectory && !isPackage
+    private static let modifiedDateFormatter: DateFormatter = {
+        let f = DateFormatter()
+        f.dateStyle = .short
+        f.timeStyle = .short
+        return f
+    }()
+
+    init(
+        id: URL,
+        url: URL,
+        name: String,
+        isDirectory: Bool,
+        isPackage: Bool,
+        isHidden: Bool,
+        fileSize: Int64,
+        dateModified: Date?,
+        dateCreated: Date?,
+        dateLastOpened: Date?,
+        dateAdded: Date?,
+        kind: String,
+        typeIdentifier: String?,
+        dimensions: String?,
+        children: [FolderItem]? = nil,
+        depth: Int
+    ) {
+        self.id = id
+        self.url = url
+        self.name = name
+        self.isDirectory = isDirectory
+        self.isPackage = isPackage
+        self.isHidden = isHidden
+        self.fileSize = fileSize
+        self.dateModified = dateModified
+        self.dateCreated = dateCreated
+        self.dateLastOpened = dateLastOpened
+        self.dateAdded = dateAdded
+        self.kind = kind
+        self.typeIdentifier = typeIdentifier
+        self.dimensions = dimensions
+        let expandableFolder = isDirectory && !isPackage
+        self.formattedSize = expandableFolder
+            ? "—"
+            : ByteCountFormatter.string(fromByteCount: fileSize, countStyle: .file)
+        self.formattedModifiedDate = dateModified.map { Self.modifiedDateFormatter.string(from: $0) } ?? "—"
+        self.children = children
+        self.depth = depth
     }
 
-    var formattedSize: String {
-        if isExpandableFolder {
-            return "—"
-        }
-        return ByteCountFormatter.string(fromByteCount: fileSize, countStyle: .file)
+    var isExpandableFolder: Bool {
+        isDirectory && !isPackage
     }
 
     static func == (lhs: FolderItem, rhs: FolderItem) -> Bool {

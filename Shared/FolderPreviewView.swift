@@ -1,19 +1,29 @@
 import AppKit
 import PDFKit
+import QuickLookThumbnailing
 import SwiftUI
 import UniformTypeIdentifiers
 
 final class FolderPreviewViewModel: ObservableObject {
     @Published var rootURL: URL
     @Published var currentURL: URL
-    @Published var items: [FolderItem] = []
+    @Published var items: [FolderItem] = [] {
+        didSet { rebuildDerivedCaches() }
+    }
     @Published var selectedIDs: Set<URL> = []
-    @Published var expandedFolderIDs: Set<URL> = []
-    @Published var searchText: String = ""
+    @Published var expandedFolderIDs: Set<URL> = [] {
+        didSet { rebuildVisibleRowsOnly() }
+    }
+    @Published var searchText: String = "" {
+        didSet { rebuildDerivedCaches() }
+    }
     @Published var isLoading: Bool = false
     @Published var totalFiles: Int = 0
     @Published var totalFolders: Int = 0
     @Published var totalBytes: Int64 = 0
+
+    @Published private(set) var visibleListRows: [FolderItem] = []
+    @Published private(set) var visibleGridItems: [FolderItem] = []
 
     @Published var infoItem: FolderItem?
     @Published var pendingTrashItems: [FolderItem] = []
@@ -21,9 +31,12 @@ final class FolderPreviewViewModel: ObservableObject {
     @Published var actionErrorMessage: String?
     @Published var showErrorAlert: Bool = false
 
+    private var itemByID: [URL: FolderItem] = [:]
     private var backStack: [URL] = []
     private var forwardStack: [URL] = []
     private var scanGeneration: Int = 0
+    private var lastClickID: URL?
+    private var lastClickTimestamp: TimeInterval = 0
 
     let settings: FolderSettings
 
@@ -37,29 +50,65 @@ final class FolderPreviewViewModel: ObservableObject {
     var canGoForward: Bool { !forwardStack.isEmpty }
 
     var selectedItems: [FolderItem] {
-        var result: [FolderItem] = []
-        func collect(from list: [FolderItem]) {
-            for item in list {
-                if selectedIDs.contains(item.id) {
-                    result.append(item)
-                }
-                if let children = item.children {
-                    collect(from: children)
-                }
-            }
-        }
-        collect(from: items)
-        return result
+        selectedIDs.compactMap { itemByID[$0] }
     }
 
     var primarySelectedItem: FolderItem? {
-        selectedItems.first
+        guard let firstID = selectedIDs.first else { return nil }
+        return itemByID[firstID]
     }
 
     var filteredItems: [FolderItem] {
+        visibleGridItems
+    }
+
+    func handleClick(on item: FolderItem) {
+        let now = ProcessInfo.processInfo.systemUptime
+        let isDoubleClick = (lastClickID == item.id) && (now - lastClickTimestamp <= NSEvent.doubleClickInterval)
+        if selectedIDs != [item.id] {
+            selectedIDs = [item.id]
+        }
+        if isDoubleClick {
+            lastClickID = nil
+            lastClickTimestamp = 0
+            openItem(item)
+        } else {
+            lastClickID = item.id
+            lastClickTimestamp = now
+        }
+    }
+
+    private func rebuildDerivedCaches() {
+        var map: [URL: FolderItem] = [:]
+        func index(_ list: [FolderItem]) {
+            for node in list {
+                map[node.id] = node
+                if let children = node.children {
+                    index(children)
+                }
+            }
+        }
+        index(items)
+        itemByID = map
+
         let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !query.isEmpty else { return items }
-        return filterItems(items, query: query)
+        visibleGridItems = query.isEmpty ? items : filterItems(items, query: query)
+        rebuildVisibleRowsOnly()
+    }
+
+    private func rebuildVisibleRowsOnly() {
+        var flat: [FolderItem] = []
+        func flatten(_ nodes: [FolderItem]) {
+            for node in nodes {
+                flat.append(node)
+                if node.isExpandableFolder && expandedFolderIDs.contains(node.id),
+                   let children = node.children {
+                    flatten(children)
+                }
+            }
+        }
+        flatten(visibleGridItems)
+        visibleListRows = flat
     }
 
     var pathComponents: [URL] {
@@ -514,7 +563,7 @@ struct FolderPreviewView: View {
                     .foregroundColor(.secondary)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-        } else if viewModel.filteredItems.isEmpty {
+        } else if viewModel.visibleGridItems.isEmpty {
             VStack(spacing: 10) {
                 Image(systemName: "folder")
                     .font(.system(size: 40))
@@ -626,29 +675,20 @@ private struct FolderListView: View {
     @ObservedObject var viewModel: FolderPreviewViewModel
     @ObservedObject var settings: FolderSettings
 
-    private static let dateFormatter: DateFormatter = {
-        let f = DateFormatter()
-        f.dateStyle = .short
-        f.timeStyle = .short
-        return f
-    }()
-
     var body: some View {
         VStack(spacing: 0) {
             headerRow
             Divider()
             ScrollView {
                 LazyVStack(spacing: 0) {
-                    ForEach(flattenedRows(from: viewModel.filteredItems)) { item in
+                    ForEach(viewModel.visibleListRows) { item in
                         FolderListRow(
                             item: item,
                             isSelected: viewModel.selectedIDs.contains(item.id),
                             isExpanded: viewModel.expandedFolderIDs.contains(item.id),
                             rowHeight: settings.effectiveRowHeight,
                             textSize: settings.textSizePreset.textSizePoints,
-                            dateFormatter: Self.dateFormatter,
-                            onSelect: { viewModel.selectedIDs = [item.id] },
-                            onDoubleClick: { viewModel.openItem(item) },
+                            onTap: { viewModel.handleClick(on: item) },
                             onToggleExpand: { viewModel.toggleExpand(for: item) }
                         )
                         .contextMenu {
@@ -678,18 +718,6 @@ private struct FolderListView: View {
         .padding(.horizontal, 12)
         .padding(.vertical, 6)
         .background(Color(nsColor: .controlBackgroundColor))
-    }
-
-    private func flattenedRows(from nodes: [FolderItem]) -> [FolderItem] {
-        var result: [FolderItem] = []
-        for node in nodes {
-            result.append(node)
-            if node.isExpandableFolder && viewModel.expandedFolderIDs.contains(node.id),
-               let children = node.children {
-                result.append(contentsOf: flattenedRows(from: children))
-            }
-        }
-        return result
     }
 }
 
@@ -728,9 +756,7 @@ private struct FolderListRow: View {
     let isExpanded: Bool
     let rowHeight: CGFloat
     let textSize: CGFloat
-    let dateFormatter: DateFormatter
-    let onSelect: () -> Void
-    let onDoubleClick: () -> Void
+    let onTap: () -> Void
     let onToggleExpand: () -> Void
 
     @State private var icon: NSImage?
@@ -754,7 +780,7 @@ private struct FolderListRow: View {
                     Spacer().frame(width: 14)
                 }
 
-                Image(nsImage: icon ?? ThumbnailService.shared.cachedOrSystemIcon(for: item.url, size: rowHeight))
+                Image(nsImage: icon ?? ThumbnailService.shared.cachedOrPlaceholderIcon(for: item.url, isDirectory: item.isDirectory, size: rowHeight))
                     .resizable()
                     .aspectRatio(contentMode: .fit)
                     .frame(width: max(16, rowHeight - 6), height: max(16, rowHeight - 6))
@@ -767,7 +793,7 @@ private struct FolderListRow: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
-            Text(item.dateModified.map { dateFormatter.string(from: $0) } ?? "—")
+            Text(item.formattedModifiedDate)
                 .font(.system(size: max(10, textSize - 1)))
                 .foregroundColor(isSelected ? .white.opacity(0.9) : .secondary)
                 .frame(width: 130, alignment: .leading)
@@ -792,12 +818,8 @@ private struct FolderListRow: View {
         .frame(height: rowHeight)
         .background(isSelected ? Color.accentColor : Color.clear)
         .contentShape(Rectangle())
-        .onTapGesture(count: 2) {
-            onSelect()
-            onDoubleClick()
-        }
         .onTapGesture(count: 1) {
-            onSelect()
+            onTap()
         }
         .onAppear {
             ThumbnailService.shared.loadThumbnail(for: item.url, size: max(20, rowHeight)) { loaded in
@@ -819,15 +841,14 @@ private struct FolderGridView: View {
 
         ScrollView {
             LazyVGrid(columns: columns, spacing: 14) {
-                ForEach(viewModel.filteredItems) { item in
+                ForEach(viewModel.visibleGridItems) { item in
                     FolderGridTile(
                         item: item,
                         iconSize: settings.iconSize,
                         textSize: settings.textSizePreset.textSizePoints,
                         metrics: metrics,
                         isSelected: viewModel.selectedIDs.contains(item.id),
-                        onSelect: { viewModel.selectedIDs = [item.id] },
-                        onDoubleClick: { viewModel.openItem(item) }
+                        onTap: { viewModel.handleClick(on: item) }
                     )
                     .contextMenu {
                         ItemContextMenu(item: item, viewModel: viewModel)
@@ -845,17 +866,17 @@ private struct FolderGridTile: View {
     let textSize: CGFloat
     let metrics: FolderSettings.GridTileMetrics
     let isSelected: Bool
-    let onSelect: () -> Void
-    let onDoubleClick: () -> Void
+    let onTap: () -> Void
 
     @State private var thumbnail: NSImage?
+    @State private var thumbnailRequest: QLThumbnailGenerator.Request?
 
     var body: some View {
         VStack(spacing: metrics.labelSpacing) {
             ZStack {
                 RoundedRectangle(cornerRadius: 8)
                     .fill(isSelected ? Color.accentColor.opacity(0.18) : Color.clear)
-                Image(nsImage: thumbnail ?? ThumbnailService.shared.cachedOrSystemIcon(for: item.url, size: iconSize))
+                Image(nsImage: thumbnail ?? ThumbnailService.shared.cachedOrPlaceholderIcon(for: item.url, isDirectory: item.isDirectory, size: iconSize))
                     .resizable()
                     .aspectRatio(contentMode: .fit)
                     .frame(width: iconSize, height: iconSize)
@@ -887,17 +908,25 @@ private struct FolderGridTile: View {
         }
         .padding(4)
         .contentShape(Rectangle())
-        .onTapGesture(count: 2) {
-            onSelect()
-            onDoubleClick()
-        }
         .onTapGesture(count: 1) {
-            onSelect()
+            onTap()
         }
         .onAppear {
-            ThumbnailService.shared.loadThumbnail(for: item.url, size: iconSize) { loaded in
-                self.thumbnail = loaded
-            }
+            loadGridThumbnail()
+        }
+        .onChange(of: iconSize) { _ in
+            loadGridThumbnail()
+        }
+        .onDisappear {
+            ThumbnailService.shared.cancel(thumbnailRequest)
+            thumbnailRequest = nil
+        }
+    }
+
+    private func loadGridThumbnail() {
+        ThumbnailService.shared.cancel(thumbnailRequest)
+        thumbnailRequest = ThumbnailService.shared.loadThumbnail(for: item.url, size: iconSize) { loaded in
+            self.thumbnail = loaded
         }
     }
 }
@@ -912,14 +941,13 @@ private struct FolderDualColumnView: View {
         HSplitView {
             ScrollView {
                 LazyVStack(spacing: 0) {
-                    ForEach(viewModel.filteredItems) { item in
+                    ForEach(viewModel.visibleGridItems) { item in
                         DualColumnListRow(
                             item: item,
                             isSelected: viewModel.selectedIDs.contains(item.id),
                             rowHeight: settings.effectiveRowHeight,
                             textSize: settings.textSizePreset.textSizePoints,
-                            onSelect: { viewModel.selectedIDs = [item.id] },
-                            onDoubleClick: { viewModel.openItem(item) }
+                            onTap: { viewModel.handleClick(on: item) }
                         )
                         .contextMenu {
                             ItemContextMenu(item: item, viewModel: viewModel)
@@ -945,14 +973,13 @@ private struct DualColumnListRow: View {
     let isSelected: Bool
     let rowHeight: CGFloat
     let textSize: CGFloat
-    let onSelect: () -> Void
-    let onDoubleClick: () -> Void
+    let onTap: () -> Void
 
     @State private var icon: NSImage?
 
     var body: some View {
         HStack(spacing: 8) {
-            Image(nsImage: icon ?? ThumbnailService.shared.cachedOrSystemIcon(for: item.url, size: rowHeight))
+            Image(nsImage: icon ?? ThumbnailService.shared.cachedOrPlaceholderIcon(for: item.url, isDirectory: item.isDirectory, size: rowHeight))
                 .resizable()
                 .aspectRatio(contentMode: .fit)
                 .frame(width: max(16, rowHeight - 6), height: max(16, rowHeight - 6))
@@ -976,12 +1003,8 @@ private struct DualColumnListRow: View {
         .frame(height: rowHeight)
         .background(isSelected ? Color.accentColor : Color.clear)
         .contentShape(Rectangle())
-        .onTapGesture(count: 2) {
-            onSelect()
-            onDoubleClick()
-        }
         .onTapGesture(count: 1) {
-            onSelect()
+            onTap()
         }
         .onAppear {
             ThumbnailService.shared.loadThumbnail(for: item.url, size: max(20, rowHeight)) { loaded in
@@ -999,7 +1022,9 @@ private struct InspectorPreviewPane: View {
 
     @State private var loadedImage: NSImage?
     @State private var loadedText: String?
-    @State private var loadedPDF: PDFDocument?
+    @State private var loadedPDFThumbnail: NSImage?
+    @State private var loadGeneration: Int = 0
+    @State private var activeThumbRequest: QLThumbnailGenerator.Request?
 
     private static let dateFormatter: DateFormatter = {
         let f = DateFormatter()
@@ -1056,7 +1081,6 @@ private struct InspectorPreviewPane: View {
                 }
                 .padding(16)
             }
-            .id(item.id)
             .onAppear { loadPreviewContent(for: item) }
             .onChange(of: item.id) { _ in loadPreviewContent(for: item) }
         } else {
@@ -1081,9 +1105,8 @@ private struct InspectorPreviewPane: View {
                     .padding(10)
                     .textSelection(.enabled)
             }
-        } else if let pdf = loadedPDF, let page = pdf.page(at: 0) {
-            let thumb = page.thumbnail(of: NSSize(width: 360, height: 240), for: .mediaBox)
-            Image(nsImage: thumb)
+        } else if let pdfThumb = loadedPDFThumbnail {
+            Image(nsImage: pdfThumb)
                 .resizable()
                 .aspectRatio(contentMode: .fit)
                 .padding(8)
@@ -1093,7 +1116,7 @@ private struct InspectorPreviewPane: View {
                 .aspectRatio(contentMode: .fit)
                 .padding(10)
         } else {
-            Image(nsImage: ThumbnailService.shared.cachedOrSystemIcon(for: item.url, size: 128))
+            Image(nsImage: ThumbnailService.shared.cachedOrPlaceholderIcon(for: item.url, isDirectory: item.isDirectory, size: 128))
                 .resizable()
                 .aspectRatio(contentMode: .fit)
                 .frame(width: 96, height: 96)
@@ -1112,9 +1135,14 @@ private struct InspectorPreviewPane: View {
     }
 
     private func loadPreviewContent(for item: FolderItem) {
+        ThumbnailService.shared.cancel(activeThumbRequest)
+        activeThumbRequest = nil
+        loadGeneration += 1
+        let generation = loadGeneration
+
         loadedImage = nil
         loadedText = nil
-        loadedPDF = nil
+        loadedPDFThumbnail = nil
 
         let url = item.url
         let ext = url.pathExtension.lowercased()
@@ -1124,19 +1152,41 @@ private struct InspectorPreviewPane: View {
         ]
 
         if ext == "pdf" {
-            loadedPDF = PDFDocument(url: url)
+            DispatchQueue.global(qos: .userInitiated).async {
+                let thumb = PDFDocument(url: url)?.page(at: 0)?.thumbnail(of: NSSize(width: 360, height: 240), for: .mediaBox)
+                DispatchQueue.main.async {
+                    guard self.loadGeneration == generation else { return }
+                    self.loadedPDFThumbnail = thumb
+                }
+            }
             return
         }
 
         if !item.isDirectory && textExts.contains(ext) && item.fileSize < 512_000 {
-            if let data = try? Data(contentsOf: url),
-               let str = String(data: data.prefix(16_384), encoding: .utf8) {
-                loadedText = str
-                return
+            DispatchQueue.global(qos: .userInitiated).async {
+                let str: String?
+                if let data = try? Data(contentsOf: url) {
+                    str = String(data: data.prefix(16_384), encoding: .utf8)
+                } else {
+                    str = nil
+                }
+                DispatchQueue.main.async {
+                    guard self.loadGeneration == generation else { return }
+                    if let str {
+                        self.loadedText = str
+                    } else {
+                        self.activeThumbRequest = ThumbnailService.shared.loadThumbnail(for: url, size: 256) { img in
+                            guard self.loadGeneration == generation else { return }
+                            self.loadedImage = img
+                        }
+                    }
+                }
             }
+            return
         }
 
-        ThumbnailService.shared.loadThumbnail(for: url, size: 256) { img in
+        activeThumbRequest = ThumbnailService.shared.loadThumbnail(for: url, size: 256) { img in
+            guard self.loadGeneration == generation else { return }
             self.loadedImage = img
         }
     }
