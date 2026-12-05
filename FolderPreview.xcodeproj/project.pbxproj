@@ -1,0 +1,431 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		A10000010000000000000001 /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000010000000000000001 /* main.swift */; };
+		A10000020000000000000001 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000020000000000000001 /* AppDelegate.swift */; };
+		A10000030000000000000001 /* MainWindowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000030000000000000001 /* MainWindowView.swift */; };
+		A10000040000000000000001 /* FolderSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000040000000000000001 /* FolderSettings.swift */; };
+		A10000050000000000000001 /* FolderNode.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000050000000000000001 /* FolderNode.swift */; };
+		A10000060000000000000001 /* ThumbnailService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000060000000000000001 /* ThumbnailService.swift */; };
+		A10000070000000000000001 /* FileActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000070000000000000001 /* FileActions.swift */; };
+		A10000080000000000000001 /* FileInfoPopover.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000080000000000000001 /* FileInfoPopover.swift */; };
+		A10000090000000000000001 /* FolderPreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000090000000000000001 /* FolderPreviewView.swift */; };
+		A10000100000000000000001 /* FolderPreviewExtension.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = C10000020000000000000001 /* FolderPreviewExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		A10000110000000000000001 /* AppIcon.icns in Resources */ = {isa = PBXBuildFile; fileRef = B10000130000000000000001 /* AppIcon.icns */; };
+
+		A20000010000000000000001 /* PreviewViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000010000000000000001 /* PreviewViewController.swift */; };
+		A20000040000000000000001 /* FolderSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000040000000000000001 /* FolderSettings.swift */; };
+		A20000050000000000000001 /* FolderNode.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000050000000000000001 /* FolderNode.swift */; };
+		A20000060000000000000001 /* ThumbnailService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000060000000000000001 /* ThumbnailService.swift */; };
+		A20000070000000000000001 /* FileActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000070000000000000001 /* FileActions.swift */; };
+		A20000080000000000000001 /* FileInfoPopover.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000080000000000000001 /* FileInfoPopover.swift */; };
+		A20000090000000000000001 /* FolderPreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000090000000000000001 /* FolderPreviewView.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		D10000010000000000000001 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = P10000010000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = T20000010000000000000001;
+			remoteInfo = FolderPreviewExtension;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		E10000010000000000000001 /* Embed App Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				A10000100000000000000001 /* FolderPreviewExtension.appex in Embed App Extensions */,
+			);
+			name = "Embed App Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		C10000010000000000000001 /* FolderPreview.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FolderPreview.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		C10000020000000000000001 /* FolderPreviewExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = FolderPreviewExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+
+		B10000010000000000000001 /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
+		B10000020000000000000001 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		B10000030000000000000001 /* MainWindowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainWindowView.swift; sourceTree = "<group>"; };
+		B10000110000000000000001 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		B10000120000000000000001 /* FolderPreview.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = FolderPreview.entitlements; sourceTree = "<group>"; };
+		B10000130000000000000001 /* AppIcon.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; name = AppIcon.icns; path = Resources/AppIcon.icns; sourceTree = "<group>"; };
+
+		B10000040000000000000001 /* FolderSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FolderSettings.swift; sourceTree = "<group>"; };
+		B10000050000000000000001 /* FolderNode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FolderNode.swift; sourceTree = "<group>"; };
+		B10000060000000000000001 /* ThumbnailService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThumbnailService.swift; sourceTree = "<group>"; };
+		B10000070000000000000001 /* FileActions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileActions.swift; sourceTree = "<group>"; };
+		B10000080000000000000001 /* FileInfoPopover.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileInfoPopover.swift; sourceTree = "<group>"; };
+		B10000090000000000000001 /* FolderPreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FolderPreviewView.swift; sourceTree = "<group>"; };
+
+		B20000010000000000000001 /* PreviewViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewViewController.swift; sourceTree = "<group>"; };
+		B20000110000000000000001 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		B20000120000000000000001 /* FolderPreviewExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = FolderPreviewExtension.entitlements; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		F10000010000000000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F20000010000000000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		G00000010000000000000001 = {
+			isa = PBXGroup;
+			children = (
+				G10000010000000000000001 /* FolderPreviewApp */,
+				G20000010000000000000001 /* FolderPreviewExtension */,
+				G30000010000000000000001 /* Shared */,
+				G40000010000000000000001 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		G10000010000000000000001 /* FolderPreviewApp */ = {
+			isa = PBXGroup;
+			children = (
+				B10000010000000000000001 /* main.swift */,
+				B10000020000000000000001 /* AppDelegate.swift */,
+				B10000030000000000000001 /* MainWindowView.swift */,
+				B10000110000000000000001 /* Info.plist */,
+				B10000120000000000000001 /* FolderPreview.entitlements */,
+				B10000130000000000000001 /* AppIcon.icns */,
+			);
+			path = FolderPreviewApp;
+			sourceTree = "<group>";
+		};
+		G20000010000000000000001 /* FolderPreviewExtension */ = {
+			isa = PBXGroup;
+			children = (
+				B20000010000000000000001 /* PreviewViewController.swift */,
+				B20000110000000000000001 /* Info.plist */,
+				B20000120000000000000001 /* FolderPreviewExtension.entitlements */,
+			);
+			path = FolderPreviewExtension;
+			sourceTree = "<group>";
+		};
+		G30000010000000000000001 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				B10000040000000000000001 /* FolderSettings.swift */,
+				B10000050000000000000001 /* FolderNode.swift */,
+				B10000060000000000000001 /* ThumbnailService.swift */,
+				B10000070000000000000001 /* FileActions.swift */,
+				B10000080000000000000001 /* FileInfoPopover.swift */,
+				B10000090000000000000001 /* FolderPreviewView.swift */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		G40000010000000000000001 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				C10000010000000000000001 /* FolderPreview.app */,
+				C10000020000000000000001 /* FolderPreviewExtension.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		T10000010000000000000001 /* FolderPreview */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = L10000010000000000000001 /* Build configuration list for PBXNativeTarget "FolderPreview" */;
+			buildPhases = (
+				S10000010000000000000001 /* Sources */,
+				F10000010000000000000001 /* Frameworks */,
+				R10000010000000000000001 /* Resources */,
+				E10000010000000000000001 /* Embed App Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				D20000010000000000000001 /* PBXTargetDependency */,
+			);
+			name = FolderPreview;
+			productName = FolderPreview;
+			productReference = C10000010000000000000001 /* FolderPreview.app */;
+			productType = "com.apple.product-type.application";
+		};
+		T20000010000000000000001 /* FolderPreviewExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = L20000010000000000000001 /* Build configuration list for PBXNativeTarget "FolderPreviewExtension" */;
+			buildPhases = (
+				S20000010000000000000001 /* Sources */,
+				F20000010000000000000001 /* Frameworks */,
+				R20000010000000000000001 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = FolderPreviewExtension;
+			productName = FolderPreviewExtension;
+			productReference = C10000020000000000000001 /* FolderPreviewExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		P10000010000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1500;
+				LastUpgradeCheck = 1500;
+				TargetAttributes = {
+					T10000010000000000000001 = {
+						CreatedOnToolsVersion = 15.0;
+					};
+					T20000010000000000000001 = {
+						CreatedOnToolsVersion = 15.0;
+					};
+				};
+			};
+			buildConfigurationList = L00000010000000000000001 /* Build configuration list for PBXProject "FolderPreview" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				ru,
+				Base,
+			);
+			mainGroup = G00000010000000000000001;
+			productRefGroup = G40000010000000000000001 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				T10000010000000000000001 /* FolderPreview */,
+				T20000010000000000000001 /* FolderPreviewExtension */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		R10000010000000000000001 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A10000110000000000000001 /* AppIcon.icns in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		R20000010000000000000001 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		S10000010000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A10000010000000000000001 /* main.swift in Sources */,
+				A10000020000000000000001 /* AppDelegate.swift in Sources */,
+				A10000030000000000000001 /* MainWindowView.swift in Sources */,
+				A10000040000000000000001 /* FolderSettings.swift in Sources */,
+				A10000050000000000000001 /* FolderNode.swift in Sources */,
+				A10000060000000000000001 /* ThumbnailService.swift in Sources */,
+				A10000070000000000000001 /* FileActions.swift in Sources */,
+				A10000080000000000000001 /* FileInfoPopover.swift in Sources */,
+				A10000090000000000000001 /* FolderPreviewView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		S20000010000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A20000010000000000000001 /* PreviewViewController.swift in Sources */,
+				A20000040000000000000001 /* FolderSettings.swift in Sources */,
+				A20000050000000000000001 /* FolderNode.swift in Sources */,
+				A20000060000000000000001 /* ThumbnailService.swift in Sources */,
+				A20000070000000000000001 /* FileActions.swift in Sources */,
+				A20000080000000000000001 /* FileInfoPopover.swift in Sources */,
+				A20000090000000000000001 /* FolderPreviewView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		D20000010000000000000001 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = T20000010000000000000001 /* FolderPreviewExtension */;
+			targetProxy = D10000010000000000000001 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		K00000010000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_NO_COMMON_BLOCKS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MARKETING_VERSION = 1.0.0;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = macosx;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		K00000020000000000000001 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_NO_COMMON_BLOCKS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MARKETING_VERSION = 1.0.0;
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		K10000010000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = FolderPreviewApp/FolderPreview.entitlements;
+				CODE_SIGN_IDENTITY = "-";
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_FILE = FolderPreviewApp/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.folderpreview.app;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Debug;
+		};
+		K10000020000000000000001 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = FolderPreviewApp/FolderPreview.entitlements;
+				CODE_SIGN_IDENTITY = "-";
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_FILE = FolderPreviewApp/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.folderpreview.app;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+			};
+			name = Release;
+		};
+		K20000010000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = FolderPreviewExtension/FolderPreviewExtension.entitlements;
+				CODE_SIGN_IDENTITY = "-";
+				INFOPLIST_FILE = FolderPreviewExtension/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.folderpreview.app.Extension;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+			};
+			name = Debug;
+		};
+		K20000020000000000000001 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = FolderPreviewExtension/FolderPreviewExtension.entitlements;
+				CODE_SIGN_IDENTITY = "-";
+				INFOPLIST_FILE = FolderPreviewExtension/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.folderpreview.app.Extension;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		L00000010000000000000001 /* Build configuration list for PBXProject "FolderPreview" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				K00000010000000000000001 /* Debug */,
+				K00000020000000000000001 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		L10000010000000000000001 /* Build configuration list for PBXNativeTarget "FolderPreview" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				K10000010000000000000001 /* Debug */,
+				K10000020000000000000001 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		L20000010000000000000001 /* Build configuration list for PBXNativeTarget "FolderPreviewExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				K20000010000000000000001 /* Debug */,
+				K20000020000000000000001 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+	};
+	rootObject = P10000010000000000000001 /* Project object */;
+}

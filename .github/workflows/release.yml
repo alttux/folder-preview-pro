@@ -1,0 +1,72 @@
+name: Build and Release
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    name: Build macOS App & Create Release
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: |
+          if [ -d "/Applications/Xcode.app" ]; then
+            sudo xcode-select -s /Applications/Xcode.app/Contents/Developer || true
+          fi
+          xcodebuild -version
+
+      - name: Build FolderPreview (Release)
+        run: |
+          mkdir -p build/Release
+          xcodebuild \
+            -project FolderPreview.xcodeproj \
+            -scheme FolderPreview \
+            -configuration Release \
+            -derivedDataPath build/DerivedData \
+            CONFIGURATION_BUILD_DIR="$PWD/build/Release" \
+            ARCHS="arm64 x86_64" \
+            ONLY_ACTIVE_ARCH=NO \
+            CODE_SIGN_IDENTITY="-" \
+            CODE_SIGNING_ALLOWED=YES \
+            build
+
+      - name: Verify App & Quick Look Extension
+        run: |
+          test -d "build/Release/FolderPreview.app"
+          test -d "build/Release/FolderPreview.app/Contents/PlugIns/FolderPreviewExtension.appex"
+          codesign --verify --deep --strict "build/Release/FolderPreview.app"
+
+      - name: Package ZIP and DMG
+        run: |
+          mkdir -p dist
+          ditto -c -k --keepParent "build/Release/FolderPreview.app" "dist/FolderPreview-macOS.zip"
+
+          mkdir -p dist/dmg-root
+          cp -R "build/Release/FolderPreview.app" "dist/dmg-root/"
+          ln -s /Applications "dist/dmg-root/Applications"
+          hdiutil create \
+            -volname "Folder Preview" \
+            -srcfolder "dist/dmg-root" \
+            -ov -format UDZO \
+            "dist/FolderPreview-macOS.dmg"
+          rm -rf dist/dmg-root
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: Folder Preview v1.0.${{ github.run_number }}
+          generate_release_notes: true
+          files: |
+            dist/FolderPreview-macOS.dmg
+            dist/FolderPreview-macOS.zip

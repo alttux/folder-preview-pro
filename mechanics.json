@@ -1,0 +1,145 @@
+{
+  "version": 1,
+  "values": [
+    {
+      "name": "minimum macOS version",
+      "group": "platform",
+      "value": "12.0",
+      "source": "Info.plist LSMinimumSystemVersion"
+    },
+    {
+      "name": "extension point",
+      "group": "extension",
+      "value": "com.apple.quicklook.preview",
+      "source": "Extension Info.plist NSExtensionPointIdentifier"
+    },
+    {
+      "name": "data based preview",
+      "group": "extension",
+      "value": false,
+      "source": "Extension Info.plist QLIsDataBasedPreview"
+    },
+    {
+      "name": "preview window width",
+      "group": "window",
+      "value": 745,
+      "unit": "pt",
+      "source": "PreviewViewController.nib"
+    },
+    {
+      "name": "preview window height",
+      "group": "window",
+      "value": 520,
+      "unit": "pt",
+      "estimated": true
+    },
+    {
+      "name": "popover size width",
+      "group": "window",
+      "value": 480,
+      "unit": "pt",
+      "source": "PreviewPopoverViewController.nib"
+    },
+    {
+      "name": "popover size height",
+      "group": "window",
+      "value": 328,
+      "unit": "pt",
+      "source": "PreviewPopoverViewController.nib"
+    },
+    {
+      "name": "icon size small",
+      "group": "appearance",
+      "value": 36,
+      "unit": "pt",
+      "estimated": true
+    },
+    {
+      "name": "icon size regular",
+      "group": "appearance",
+      "value": 64,
+      "unit": "pt",
+      "estimated": true
+    },
+    {
+      "name": "icon size large",
+      "group": "appearance",
+      "value": 96,
+      "unit": "pt",
+      "estimated": true
+    },
+    {
+      "name": "row height small",
+      "group": "appearance",
+      "value": 20,
+      "unit": "pt",
+      "estimated": true
+    },
+    {
+      "name": "row height regular",
+      "group": "appearance",
+      "value": 26,
+      "unit": "pt",
+      "estimated": true
+    },
+    {
+      "name": "row height large",
+      "group": "appearance",
+      "value": 34,
+      "unit": "pt",
+      "estimated": true
+    },
+    {
+      "name": "text size small",
+      "group": "appearance",
+      "value": 11,
+      "unit": "pt",
+      "estimated": true
+    },
+    {
+      "name": "text size regular",
+      "group": "appearance",
+      "value": 13,
+      "unit": "pt",
+      "estimated": true
+    },
+    {
+      "name": "text size large",
+      "group": "appearance",
+      "value": 15,
+      "unit": "pt",
+      "estimated": true
+    },
+    {
+      "name": "keep folders on top",
+      "group": "behaviors",
+      "value": true,
+      "estimated": true
+    },
+    {
+      "name": "show hidden files",
+      "group": "behaviors",
+      "value": false,
+      "estimated": true
+    },
+    {
+      "name": "default folder depth",
+      "group": "behaviors",
+      "value": 3,
+      "unit": "levels",
+      "estimated": true
+    },
+    {
+      "name": "show toolbar",
+      "group": "appearance",
+      "value": true,
+      "estimated": true
+    },
+    {
+      "name": "show path bar",
+      "group": "appearance",
+      "value": true,
+      "estimated": true
+    }
+  ]
+}
