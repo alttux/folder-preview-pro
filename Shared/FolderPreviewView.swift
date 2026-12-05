@@ -396,6 +396,7 @@ struct FolderPreviewView: View {
                         .help(style.localizedTitle)
                 }
             }
+            .labelsHidden()
             .pickerStyle(.segmented)
             .frame(width: 112)
 
@@ -813,7 +814,7 @@ private struct FolderGridView: View {
     @ObservedObject var settings: FolderSettings
 
     var body: some View {
-        let cellMinWidth = max(76, settings.iconSize + 36)
+        let cellMinWidth = max(96, settings.iconSize + 44)
         let columns = [GridItem(.adaptive(minimum: cellMinWidth, maximum: cellMinWidth + 32), spacing: 12)]
 
         ScrollView {
@@ -864,6 +865,7 @@ private struct FolderGridTile: View {
             Text(item.name)
                 .font(.system(size: textSize))
                 .lineLimit(2)
+                .truncationMode(.middle)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 6)
                 .padding(.vertical, 2)
@@ -1202,27 +1204,24 @@ private struct QuickPreviewSettingsPopover: View {
     @ObservedObject var settings: FolderSettings
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 10) {
             Text(L10n.tr("nav.appearance"))
                 .font(.headline)
 
-            Picker(L10n.tr("appearance.rowHeight"), selection: $settings.rowHeightPreset) {
-                ForEach(SizePreset.allCases) { preset in
-                    Text(preset.localizedTitle).tag(preset)
-                }
-            }
-            .pickerStyle(.segmented)
+            SegmentedPresetRow(
+                title: L10n.tr("appearance.rowHeight"),
+                selection: $settings.rowHeightPreset
+            )
 
-            Picker(L10n.tr("appearance.textSize"), selection: $settings.textSizePreset) {
-                ForEach(SizePreset.allCases) { preset in
-                    Text(preset.localizedTitle).tag(preset)
-                }
-            }
-            .pickerStyle(.segmented)
+            SegmentedPresetRow(
+                title: L10n.tr("appearance.textSize"),
+                selection: $settings.textSizePreset
+            )
 
             VStack(alignment: .leading, spacing: 4) {
                 HStack {
                     Text(L10n.tr("appearance.iconSize"))
+                        .font(.subheadline)
                     Spacer()
                     Text("\(Int(settings.iconSize)) pt")
                         .foregroundColor(.secondary)
@@ -1233,16 +1232,40 @@ private struct QuickPreviewSettingsPopover: View {
 
             Divider()
 
-            Toggle(L10n.tr("behaviors.showHidden"), isOn: $settings.showHiddenFiles)
-            Toggle(L10n.tr("behaviors.keepFoldersOnTop"), isOn: $settings.keepFoldersOnTop)
-            Toggle(L10n.tr("behaviors.expandAll"), isOn: $settings.expandAllChildFolders)
-            Toggle(L10n.tr("appearance.showPathBar"), isOn: $settings.showPathBar)
+            VStack(alignment: .leading, spacing: 6) {
+                Toggle(L10n.tr("behaviors.showHidden"), isOn: $settings.showHiddenFiles)
+                Toggle(L10n.tr("behaviors.keepFoldersOnTop"), isOn: $settings.keepFoldersOnTop)
+                Toggle(L10n.tr("behaviors.expandAll"), isOn: $settings.expandAllChildFolders)
+                Toggle(L10n.tr("appearance.showPathBar"), isOn: $settings.showPathBar)
+            }
 
             Stepper(value: $settings.folderDepth, in: 1...6) {
                 Text("\(L10n.tr("behaviors.folderDepth")): \(settings.folderDepth)")
             }
         }
         .padding(14)
-        .frame(width: 280)
+        .frame(width: 276)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+private struct SegmentedPresetRow: View {
+    let title: String
+    @Binding var selection: SizePreset
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title)
+                .font(.subheadline)
+                .foregroundColor(.secondary)
+            Picker("", selection: $selection) {
+                ForEach(SizePreset.allCases) { preset in
+                    Text(preset.localizedTitle).tag(preset)
+                }
+            }
+            .labelsHidden()
+            .pickerStyle(.segmented)
+        }
+        .fixedSize(horizontal: false, vertical: true)
     }
 }
