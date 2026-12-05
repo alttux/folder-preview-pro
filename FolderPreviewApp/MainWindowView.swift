@@ -129,6 +129,18 @@ final class AppController: ObservableObject {
     }
 }
 
+private enum AppIconLoader {
+    static func load() -> NSImage {
+        #if SWIFT_PACKAGE
+        if let url = Bundle.module.url(forResource: "AppIcon", withExtension: "icns"),
+           let img = NSImage(contentsOf: url) {
+            return img
+        }
+        #endif
+        return Bundle.main.image(forResource: "AppIcon") ?? NSApp.applicationIconImage ?? NSImage()
+    }
+}
+
 struct MainWindowView: View {
     @ObservedObject var controller: AppController
     @ObservedObject var settings: FolderSettings = .shared
@@ -148,7 +160,7 @@ struct MainWindowView: View {
     }
 
     private var appIcon: NSImage {
-        Bundle.main.image(forResource: "AppIcon") ?? NSApp.applicationIconImage ?? NSImage()
+        AppIconLoader.load()
     }
 
     private var sidebar: some View {
@@ -242,7 +254,7 @@ private struct HomePaneView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 HStack(spacing: 16) {
-                    Image(nsImage: Bundle.main.image(forResource: "AppIcon") ?? NSApp.applicationIconImage ?? NSImage())
+                    Image(nsImage: AppIconLoader.load())
                         .resizable()
                         .frame(width: 64, height: 64)
                         .cornerRadius(14)
@@ -487,7 +499,7 @@ private struct AboutPaneView: View {
     var body: some View {
         VStack(spacing: 14) {
             Spacer()
-            Image(nsImage: Bundle.main.image(forResource: "AppIcon") ?? NSApp.applicationIconImage ?? NSImage())
+            Image(nsImage: AppIconLoader.load())
                 .resizable()
                 .frame(width: 84, height: 84)
                 .cornerRadius(18)

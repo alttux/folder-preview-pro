@@ -1,4 +1,5 @@
-# Xcode / macOS build artifacts
+# Xcode / SwiftPM / macOS build artifacts
+.build/
 build/
 DerivedData/
 *.xcworkspace/xcuserdata/
