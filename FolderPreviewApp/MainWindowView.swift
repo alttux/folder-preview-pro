@@ -381,7 +381,7 @@ private struct AppearanceSettingsView: View {
                         Text("\(Int(settings.iconSize)) pt")
                             .foregroundColor(.secondary)
                     }
-                    Slider(value: $settings.iconSize, in: 24...128, step: 4)
+                    Slider(value: $settings.iconSize, in: 40...200, step: 4)
                 }
 
                 Picker(L10n.tr("appearance.rowHeight"), selection: $settings.rowHeightPreset) {

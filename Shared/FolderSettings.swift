@@ -66,7 +66,7 @@ enum SizePreset: String, CaseIterable, Codable, Identifiable {
 
     var iconPoints: Double {
         switch self {
-        case .small: return 36
+        case .small: return 40
         case .regular: return 64
         case .large: return 96
         }
@@ -75,8 +75,8 @@ enum SizePreset: String, CaseIterable, Codable, Identifiable {
     var rowHeightPoints: CGFloat {
         switch self {
         case .small: return 20
-        case .regular: return 26
-        case .large: return 34
+        case .regular: return 23
+        case .large: return 36
         }
     }
 
@@ -84,7 +84,15 @@ enum SizePreset: String, CaseIterable, Codable, Identifiable {
         switch self {
         case .small: return 11
         case .regular: return 13
-        case .large: return 15
+        case .large: return 16
+        }
+    }
+
+    var textSizeIndex: Int {
+        switch self {
+        case .small: return 0
+        case .regular: return 2
+        case .large: return 5
         }
     }
 }
@@ -108,9 +116,10 @@ enum WindowSizePreset: String, CaseIterable, Codable, Identifiable {
 
     var cgSize: CGSize {
         switch self {
-        case .systemDefault, .standard: return CGSize(width: 745, height: 520)
-        case .compact: return CGSize(width: 600, height: 420)
-        case .large: return CGSize(width: 960, height: 680)
+        case .systemDefault: return CGSize(width: 745, height: 520)
+        case .compact: return CGSize(width: 960, height: 660)
+        case .standard: return CGSize(width: 1120, height: 720)
+        case .large: return CGSize(width: 1280, height: 760)
         }
     }
 }
@@ -164,9 +173,9 @@ enum L10n {
             "size.large": "Крупный",
 
             "window.systemDefault": "По умолчанию (745×520)",
-            "window.compact": "Компактное (600×420)",
-            "window.standard": "Стандартное (745×520)",
-            "window.large": "Большое (960×680)",
+            "window.compact": "Компактное (960×660)",
+            "window.standard": "Стандартное (1120×720)",
+            "window.large": "Большое (1280×760)",
 
             "appearance.defaultView": "Режим просмотра по умолчанию",
             "appearance.iconSize": "Размер миниатюр",
@@ -280,9 +289,9 @@ enum L10n {
             "size.large": "Large",
 
             "window.systemDefault": "System Default (745×520)",
-            "window.compact": "Compact (600×420)",
-            "window.standard": "Standard (745×520)",
-            "window.large": "Large (960×680)",
+            "window.compact": "Compact (960×660)",
+            "window.standard": "Standard (1120×720)",
+            "window.large": "Large (1280×760)",
 
             "appearance.defaultView": "Default View Mode",
             "appearance.iconSize": "Icon Size",
@@ -589,5 +598,52 @@ final class FolderSettings: ObservableObject {
 
     func removeIgnoredFolder(_ name: String) {
         ignoredFolders.removeAll { $0 == name }
+    }
+
+    /// Exact list row height rule from Extension `0x100075f94` (`__const 0x1000d5688`).
+    var effectiveRowHeight: CGFloat {
+        if rowHeightPreset == .large {
+            return 36.0
+        }
+        let regularByTextSize: [CGFloat] = [20.0, 20.0, 20.0, 21.0, 22.0, 23.0]
+        return regularByTextSize[min(max(textSizePreset.textSizeIndex, 0), regularByTextSize.count - 1)]
+    }
+
+    struct GridTileMetrics {
+        let tileWidth: CGFloat
+        let tileHeight: CGFloat
+        let iconPadding: CGFloat
+        let labelSpacing: CGFloat
+    }
+
+    /// Exact grid tile formula from Extension `0x1000698f8` (`__const 0x1000d5420..0x1000d5568`).
+    func gridTileMetrics() -> GridTileMetrics {
+        let iconBuckets: [Double] = [40, 64, 96, 128, 156, 200]
+        let baseWidths: [CGFloat] = [110, 110, 120, 156, 184, 240]
+        let iconPads: [CGFloat] = [8, 8, 12, 20, 24, 24]
+        let labelSpacings: [CGFloat] = [2, 2, 4, 4, 6, 6]
+        let titleHeights: [CGFloat] = [12, 12, 13, 14, 15, 16]
+        let infoHeights: [CGFloat] = [28, 28, 30, 32, 36, 40]
+        let widthAdjustments: [CGFloat] = [-4, -4, 0, 4, 8, 12]
+
+        var iconIdx = 1
+        var bestDist = Double.greatestFiniteMagnitude
+        for (i, candidate) in iconBuckets.enumerated() {
+            let dist = abs(candidate - iconSize)
+            if dist < bestDist {
+                bestDist = dist
+                iconIdx = i
+            }
+        }
+        let txtIdx = min(max(textSizePreset.textSizeIndex, 0), 5)
+
+        let width = baseWidths[iconIdx] + widthAdjustments[txtIdx]
+        let height = titleHeights[txtIdx] + iconPads[iconIdx] + CGFloat(iconSize) + labelSpacings[txtIdx] + infoHeights[txtIdx] + 2.0
+        return GridTileMetrics(
+            tileWidth: width,
+            tileHeight: height,
+            iconPadding: iconPads[iconIdx],
+            labelSpacing: labelSpacings[txtIdx]
+        )
     }
 }

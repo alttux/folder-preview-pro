@@ -34,6 +34,27 @@
       "estimated": true
     },
     {
+      "name": "window preset compact",
+      "group": "window",
+      "value": "960x660",
+      "unit": "pt",
+      "source": "__TEXT,__const 0x1000d4b50"
+    },
+    {
+      "name": "window preset standard",
+      "group": "window",
+      "value": "1120x720",
+      "unit": "pt",
+      "source": "__TEXT,__const 0x1000d4b40"
+    },
+    {
+      "name": "window preset large",
+      "group": "window",
+      "value": "1280x760",
+      "unit": "pt",
+      "source": "__TEXT,__const 0x1000d4b30"
+    },
+    {
       "name": "popover size width",
       "group": "window",
       "value": 480,
@@ -48,67 +69,74 @@
       "source": "PreviewPopoverViewController.nib"
     },
     {
-      "name": "icon size small",
+      "name": "icon size min",
       "group": "appearance",
-      "value": 36,
+      "value": 40,
       "unit": "pt",
-      "estimated": true
+      "source": "function 0x1000698f8 (__const 0x1000d5480)"
     },
     {
-      "name": "icon size regular",
+      "name": "icon size default",
       "group": "appearance",
       "value": 64,
       "unit": "pt",
-      "estimated": true
+      "source": "function 0x1000698f8 (__const 0x1000d5488)"
     },
     {
-      "name": "icon size large",
+      "name": "icon size medium",
       "group": "appearance",
       "value": 96,
       "unit": "pt",
-      "estimated": true
+      "source": "function 0x1000698f8 (__const 0x1000d5490)"
     },
     {
-      "name": "row height small",
+      "name": "icon size max",
+      "group": "appearance",
+      "value": 200,
+      "unit": "pt",
+      "source": "function 0x1000698f8 (__const 0x1000d54a8)"
+    },
+    {
+      "name": "row height regular min",
       "group": "appearance",
       "value": 20,
       "unit": "pt",
-      "estimated": true
+      "source": "function 0x100075f94 (__const 0x1000d5688)"
     },
     {
-      "name": "row height regular",
+      "name": "row height regular max",
       "group": "appearance",
-      "value": 26,
+      "value": 23,
       "unit": "pt",
-      "estimated": true
+      "source": "function 0x100075f94 (__const 0x1000d56b0)"
     },
     {
       "name": "row height large",
       "group": "appearance",
-      "value": 34,
+      "value": 36,
       "unit": "pt",
-      "estimated": true
+      "source": "function 0x100075f94 (0x100075fc0)"
     },
     {
       "name": "text size small",
       "group": "appearance",
       "value": 11,
       "unit": "pt",
-      "estimated": true
+      "source": "__TEXT,__const 0x1000d5658"
     },
     {
       "name": "text size regular",
       "group": "appearance",
       "value": 13,
       "unit": "pt",
-      "estimated": true
+      "source": "__TEXT,__const 0x1000d5668"
     },
     {
       "name": "text size large",
       "group": "appearance",
-      "value": 15,
+      "value": 16,
       "unit": "pt",
-      "estimated": true
+      "source": "__TEXT,__const 0x1000d5680"
     },
     {
       "name": "keep folders on top",

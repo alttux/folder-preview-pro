@@ -405,7 +405,7 @@ struct FolderPreviewView: View {
                     Image(systemName: "photo")
                         .font(.caption2)
                         .foregroundColor(.secondary)
-                    Slider(value: $settings.iconSize, in: 24...128, step: 4)
+                    Slider(value: $settings.iconSize, in: 40...200, step: 4)
                         .frame(width: 78)
                         .help(L10n.tr("appearance.iconSize"))
                 }
@@ -644,7 +644,7 @@ private struct FolderListView: View {
                             item: item,
                             isSelected: viewModel.selectedIDs.contains(item.id),
                             isExpanded: viewModel.expandedFolderIDs.contains(item.id),
-                            rowHeight: settings.rowHeightPreset.rowHeightPoints,
+                            rowHeight: settings.effectiveRowHeight,
                             textSize: settings.textSizePreset.textSizePoints,
                             dateFormatter: Self.dateFormatter,
                             onSelect: { viewModel.selectedIDs = [item.id] },
@@ -814,8 +814,8 @@ private struct FolderGridView: View {
     @ObservedObject var settings: FolderSettings
 
     var body: some View {
-        let cellMinWidth = max(96, settings.iconSize + 44)
-        let columns = [GridItem(.adaptive(minimum: cellMinWidth, maximum: cellMinWidth + 32), spacing: 12)]
+        let metrics = settings.gridTileMetrics()
+        let columns = [GridItem(.adaptive(minimum: metrics.tileWidth, maximum: metrics.tileWidth + 24), spacing: 12)]
 
         ScrollView {
             LazyVGrid(columns: columns, spacing: 14) {
@@ -824,6 +824,7 @@ private struct FolderGridView: View {
                         item: item,
                         iconSize: settings.iconSize,
                         textSize: settings.textSizePreset.textSizePoints,
+                        metrics: metrics,
                         isSelected: viewModel.selectedIDs.contains(item.id),
                         onSelect: { viewModel.selectedIDs = [item.id] },
                         onDoubleClick: { viewModel.openItem(item) }
@@ -842,6 +843,7 @@ private struct FolderGridTile: View {
     let item: FolderItem
     let iconSize: Double
     let textSize: CGFloat
+    let metrics: FolderSettings.GridTileMetrics
     let isSelected: Bool
     let onSelect: () -> Void
     let onDoubleClick: () -> Void
@@ -849,7 +851,7 @@ private struct FolderGridTile: View {
     @State private var thumbnail: NSImage?
 
     var body: some View {
-        VStack(spacing: 6) {
+        VStack(spacing: metrics.labelSpacing) {
             ZStack {
                 RoundedRectangle(cornerRadius: 8)
                     .fill(isSelected ? Color.accentColor.opacity(0.18) : Color.clear)
@@ -858,9 +860,9 @@ private struct FolderGridTile: View {
                     .aspectRatio(contentMode: .fit)
                     .frame(width: iconSize, height: iconSize)
                     .cornerRadius(4)
-                    .padding(6)
+                    .padding(metrics.iconPadding / 2)
             }
-            .frame(width: iconSize + 16, height: iconSize + 16)
+            .frame(width: iconSize + metrics.iconPadding, height: iconSize + metrics.iconPadding)
 
             Text(item.name)
                 .font(.system(size: textSize))
@@ -914,7 +916,7 @@ private struct FolderDualColumnView: View {
                         DualColumnListRow(
                             item: item,
                             isSelected: viewModel.selectedIDs.contains(item.id),
-                            rowHeight: settings.rowHeightPreset.rowHeightPoints,
+                            rowHeight: settings.effectiveRowHeight,
                             textSize: settings.textSizePreset.textSizePoints,
                             onSelect: { viewModel.selectedIDs = [item.id] },
                             onDoubleClick: { viewModel.openItem(item) }
@@ -1227,7 +1229,7 @@ private struct QuickPreviewSettingsPopover: View {
                         .foregroundColor(.secondary)
                         .font(.caption)
                 }
-                Slider(value: $settings.iconSize, in: 24...128, step: 4)
+                Slider(value: $settings.iconSize, in: 40...200, step: 4)
             }
 
             Divider()
